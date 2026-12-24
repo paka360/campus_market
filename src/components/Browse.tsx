@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
@@ -79,8 +80,9 @@ export default function Browse() {
 
   return (
     <>
-      <section className="bg-band text-white">
-        <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12">
+      <section className="overflow-hidden bg-band text-white">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-9 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,1fr)_25rem]">
+          <div>
           <h1 className="max-w-2xl text-3xl leading-tight sm:text-[2.75rem]">{SITE.tagline}</h1>
           <p className="mt-3 max-w-xl text-white/85">Find an item, message the seller, meet on campus. No fees, and no payments on the site.</p>
           <form
@@ -94,10 +96,12 @@ export default function Browse() {
             <label className="relative flex-1">
               <span className="sr-only">Search items</span>
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
-              <input type="search" value={q} onChange={(e) => { setQ(e.target.value); if (!e.target.value && filters.q) set({ q: undefined }); }} placeholder="Search for a fridge, textbook, laptop…" className="field !min-h-12 !pl-11" maxLength={80} />
+              <input type="search" value={q} onChange={(e) => { setQ(e.target.value); if (!e.target.value && filters.q) set({ q: undefined }); }} placeholder="Fridge, textbook…" className="field !min-h-12 !pl-11" maxLength={80} />
             </label>
             <button className="btn btn-mark !min-h-12">Search</button>
           </form>
+          </div>
+          <HeroTags onPick={(c) => set({ category: c })} />
         </div>
       </section>
 
@@ -134,21 +138,21 @@ export default function Browse() {
         </div>
 
         {open && (
-          <div id="filters" className="card mt-4 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
-            <label><span className="label">Campus</span>
+          <div id="filters" className="card mt-4 grid grid-cols-2 gap-4 p-4 lg:grid-cols-4">
+            <label className="col-span-2 sm:col-span-1"><span className="label">Campus</span>
               <select className="field" value={filters.university ?? ""} onChange={(e) => set({ campus: e.target.value || undefined })}>
                 <option value="">All campuses</option>
                 {UNIVERSITIES.map((u) => <option key={u}>{u}</option>)}
               </select>
             </label>
-            <label><span className="label">Condition</span>
+            <label className="col-span-2 sm:col-span-1"><span className="label">Condition</span>
               <select className="field" value={filters.condition ?? ""} onChange={(e) => set({ condition: e.target.value || undefined })}>
                 <option value="">Any condition</option>
                 {Object.entries(CONDITIONS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             </label>
             {(["min", "max"] as const).map((k) => (
-              <label key={k}><span className="label">{k === "min" ? "Lowest price (GH₵)" : "Highest price (GH₵)"}</span>
+              <label key={k}><span className="label">{k === "min" ? "Min price (GH₵)" : "Max price (GH₵)"}</span>
                 <input key={filters[k] ?? ""} className="field" type="number" min={0} inputMode="decimal" defaultValue={filters[k] ?? ""} placeholder={k === "min" ? "0" : "Any"}
                   onBlur={(e) => e.target.value !== String(filters[k] ?? "") && set({ [k]: e.target.value || undefined })}
                   onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
@@ -186,7 +190,40 @@ export default function Browse() {
             </div>
           )}
         </div>
+
+        <section className="mt-14 flex flex-col items-start justify-between gap-5 rounded-xl bg-mark p-6 text-[#141a2e] sm:flex-row sm:items-center sm:p-8">
+          <div>
+            <h2 className="text-2xl">Got something you don&apos;t need?</h2>
+            <p className="mt-1">Take a photo, set a price, and students on your campus will see it. Listing is free.</p>
+          </div>
+          <Link href="/sell" className="btn !min-h-12 shrink-0 bg-[#141a2e] !text-base text-white hover:bg-[#2a3354]">Sell an item</Link>
+        </section>
       </div>
     </>
+  );
+}
+
+const TAGS: { category: Category; label: string; className: string }[] = [
+  { category: "books", label: "Textbooks", className: "-rotate-3 bg-mark text-[#141a2e]" },
+  { category: "hostel", label: "Hostel gear", className: "translate-y-5 rotate-2 bg-white text-[#141a2e]" },
+  { category: "electronics", label: "Laptops", className: "rotate-2 bg-white text-[#141a2e]" },
+  { category: "phones", label: "Phones", className: "translate-y-5 -rotate-2 bg-[#141a2e] text-white" },
+];
+
+/** Price-tag shortcuts beside the headline on wide screens. Phones have the category row instead. */
+function HeroTags({ onPick }: { onPick: (c: Category) => void }) {
+  return (
+    <div className="hidden grid-cols-2 gap-4 pb-5 lg:grid">
+      {TAGS.map(({ category, label, className }) => {
+        const Icon = CATEGORY_ICONS[category];
+        return (
+          <button key={category} onClick={() => onPick(category)} className={`relative flex h-32 flex-col justify-between rounded-xl rounded-tl-[2.25rem] p-4 text-left shadow-lg shadow-black/15 transition-transform hover:scale-[1.03] ${className}`}>
+            <span className="absolute left-4 top-4 h-3.5 w-3.5 rounded-full bg-band" aria-hidden="true" />
+            <Icon className="ml-auto h-10 w-10" strokeWidth={1.5} />
+            <span className="text-lg font-bold">{label}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 }

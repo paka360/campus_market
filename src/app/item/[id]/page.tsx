@@ -14,6 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title, description, openGraph: { title, description, images: data.photos.slice(0, 1).map(publicPhotoUrl) } };
 }
 
-export default function Page() {
-  return <ListingDetail />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  // The key starts the page afresh when moving from one item to another.
+  return <ListingDetail key={(await params).id} />;
 }

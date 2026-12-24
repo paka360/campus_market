@@ -13,7 +13,7 @@ create extension if not exists pg_trgm with schema extensions;
 -- ---------- Tables ----------
 create table if not exists public.app_settings (
   id                    boolean primary key default true check (id),
-  -- Empty = any email can register. Example: array['uds.edu.gh','st.knust.edu.gh']
+  -- Empty = any email can register. Example: array['knust.edu.gh']
   allowed_email_domains text[] not null default '{}'
 );
 insert into public.app_settings (id) values (true) on conflict do nothing;

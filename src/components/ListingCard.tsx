@@ -28,7 +28,7 @@ export function SaveButton({ id, title, className = "" }: { id: string; title: s
 
 export default function ListingCard({ item }: { item: Listing }) {
   return (
-    <article className="card group relative flex flex-col overflow-hidden">
+    <article className="card group relative flex flex-col overflow-hidden transition-shadow hover:shadow-lg hover:shadow-black/10">
       <div className="relative">
         <Photo path={item.photos[0]} alt={item.title} category={item.category} className="aspect-[4/3] w-full" />
         {item.status === "sold" && <span className="absolute left-2 top-2 rounded-md bg-ink px-2.5 py-1 text-xs font-bold text-page">Sold</span>}
@@ -39,12 +39,14 @@ export default function ListingCard({ item }: { item: Listing }) {
           <span className="mr-2">{priceLabel(item.price)}</span>
           {item.negotiable && <span className="inline-block text-xs font-medium text-muted">negotiable</span>}
         </p>
-        <h3 className="mt-0.5 line-clamp-2 break-words text-base font-semibold leading-snug">
+        <h3 className="mt-0.5 line-clamp-2 break-words text-[0.95rem] sm:text-base font-semibold leading-snug">
           {/* The link stretches over the whole card. */}
           <Link href={`/item/${item.id}`} className="after:absolute after:inset-0 group-hover:underline">{item.title}</Link>
         </h3>
-        <p className="mt-auto pt-2.5 text-sm text-muted">{CONDITIONS[item.condition]}{item.seller.university && ` · ${shortUni(item.seller.university)}`}</p>
-        <p className="text-sm text-muted">{timeAgo(item.created_at)}</p>
+        <p className="mt-auto flex flex-wrap justify-between gap-x-3 pt-3 text-sm text-muted">
+          <span>{CONDITIONS[item.condition]}{item.seller.university && ` · ${shortUni(item.seller.university)}`}</span>
+          <span>{timeAgo(item.created_at)}</span>
+        </p>
       </div>
     </article>
   );

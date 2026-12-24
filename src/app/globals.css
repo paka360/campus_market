@@ -18,6 +18,7 @@
   --mark: #ffd83d;
   --danger: #c2281d;
   --good: #11754a;
+  --foot: #141a2e;
 }
 html.dark {
   color-scheme: dark;
@@ -34,6 +35,7 @@ html.dark {
   --mark: #ffd83d;
   --danger: #ff8a7d;
   --good: #5fd3a0;
+  --foot: #090c17;
 }
 
 @theme inline {
@@ -51,10 +53,12 @@ html.dark {
   --color-mark: var(--mark);
   --color-danger: var(--danger);
   --color-good: var(--good);
+  --color-foot: var(--foot);
 }
 
 body { @apply bg-page text-ink antialiased font-sans; }
-h1, h2, h3 { @apply font-bold tracking-tight; text-wrap: balance; }
+h1, h2, h3 { @apply font-bold tracking-tight; }
+h1, h2 { text-wrap: balance; }
 button, [role="button"], summary, select { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
@@ -66,6 +70,13 @@ button:disabled { cursor: not-allowed; }
   .btn-plain { @apply border border-line bg-surface text-ink hover:bg-sunken; }
   .btn-danger { @apply border border-line bg-surface text-danger hover:bg-sunken; }
   .field { @apply min-h-11 w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-muted focus:border-brand; }
+  select.field {
+    @apply appearance-none pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a839e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1.1rem;
+  }
   .label { @apply mb-1.5 block text-sm font-semibold; }
   .hint { @apply mt-1.5 text-sm text-muted; }
   .card { @apply rounded-xl border border-line bg-surface; }
@@ -74,6 +85,27 @@ button:disabled { cursor: not-allowed; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+
+/* Each category has its own colour, used wherever an item has no photo. */
+.tint-books { --tint: #dbe4ff; --tint-ink: #2546d2; }
+.tint-electronics { --tint: #d9f0f4; --tint-ink: #0c6b7c; }
+.tint-phones { --tint: #ebe0fb; --tint-ink: #6a36b8; }
+.tint-furniture { --tint: #fbe5d3; --tint-ink: #a24a10; }
+.tint-hostel { --tint: #d8f1e3; --tint-ink: #11754a; }
+.tint-clothing { --tint: #fbdfe8; --tint-ink: #b02556; }
+.tint-transport { --tint: #fff0b8; --tint-ink: #7d5b00; }
+.tint-sports { --tint: #fadcd7; --tint-ink: #b2341f; }
+.tint-other { --tint: #e3e6ee; --tint-ink: #4a5270; }
+.dark .tint-books { --tint: #202c5e; --tint-ink: #a9bbff; }
+.dark .tint-electronics { --tint: #123a44; --tint-ink: #7fd5e4; }
+.dark .tint-phones { --tint: #33225a; --tint-ink: #cdb1fb; }
+.dark .tint-furniture { --tint: #46290f; --tint-ink: #f7b583; }
+.dark .tint-hostel { --tint: #123d2a; --tint-ink: #7fdcae; }
+.dark .tint-clothing { --tint: #4a1a2d; --tint-ink: #f9a3bf; }
+.dark .tint-transport { --tint: #40330a; --tint-ink: #f3d36a; }
+.dark .tint-sports { --tint: #4a1f18; --tint-ink: #f9a698; }
+.dark .tint-other { --tint: #2b3249; --tint-ink: #b8c1dc; }
+.tint { background-color: var(--tint); color: var(--tint-ink); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

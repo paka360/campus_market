@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Flag, MapPin, MessageCircle, Pencil, Phone, ShieldCheck } from "lucide-react";
+import { Check, Flag, MapPin, MessageCircle, Pencil, Phone, Share2, ShieldCheck } from "lucide-react";
 import { errorText, useAuth } from "@/lib/auth";
 import { backend } from "@/lib/backend";
 import { monthYear, prettyPhone, priceLabel, timeAgo } from "@/lib/format";
 import { SITE } from "@/lib/site";
 import { CATEGORIES, CONDITIONS, REPORT_REASONS, type Contact, type Listing, type ReportReason } from "@/lib/types";
-import { SaveButton } from "./ListingCard";
+import ListingCard, { SaveButton } from "./ListingCard";
 import { Dialog, Empty, ErrorNote, Note, PageLoading, Photo, Spinner } from "./ui";
 
 export default function ListingDetail() {
@@ -33,7 +33,10 @@ export default function ListingDetail() {
   const mine = me?.id === item.seller_id;
   return (
     <Wrap>
-      <Link href="/" className="link inline-flex min-h-11 items-center text-sm">Back to all items</Link>
+      <nav aria-label="Breadcrumb" className="flex min-h-11 flex-wrap items-center gap-x-2 text-sm">
+        <Link href="/" className="link">All items</Link><span aria-hidden="true" className="text-muted">/</span>
+        <Link href={`/?category=${item.category}`} className="link">{CATEGORIES[item.category]}</Link>
+      </nav>
       <div className="mt-1 grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10">
         <div>
           <Photo eager path={item.photos[photo]} alt={item.title} category={item.category} className="card aspect-[4/3] w-full !object-contain" />
@@ -61,9 +64,10 @@ export default function ListingDetail() {
 
           {mine ? (
             <div className="card p-5">
-              <p className="font-semibold">This is your listing.</p>
+              <p className="font-semibold">{item.status === "available" ? "Your item is live. Share it with your class or hostel group." : "This is your listing."}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {item.status !== "removed" && <Link href={`/sell/${item.id}`} className="btn btn-primary"><Pencil className="h-4 w-4" /> Edit</Link>}
+                {item.status === "available" && <ShareButton item={item} primary />}
+                {item.status !== "removed" && <Link href={`/sell/${item.id}`} className="btn btn-plain"><Pencil className="h-4 w-4" /> Edit</Link>}
                 <Link href="/account" className="btn btn-plain">Manage my items</Link>
               </div>
             </div>
@@ -94,12 +98,55 @@ export default function ListingDetail() {
             <p>Meet somewhere busy, check the item, then pay. Never send money before you&apos;ve seen it. {SITE.name} doesn&apos;t handle payments and can&apos;t refund you.</p>
           </div>
           {!mine && (
-            <button className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted hover:text-ink" onClick={() => setReporting(true)}><Flag className="h-4 w-4" /> Report this item</button>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <ShareButton item={item} />
+              <button className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted hover:text-ink" onClick={() => setReporting(true)}><Flag className="h-4 w-4" /> Report this item</button>
+            </div>
           )}
         </div>
       </div>
+      <MoreLikeThis item={item} />
       {reporting && <ReportDialog item={item} onClose={() => setReporting(false)} />}
     </Wrap>
+  );
+}
+
+/** Opens the phone's share sheet, or copies the link where there isn't one. */
+function ShareButton({ item, primary }: { item: Listing; primary?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const [link, setLink] = useState("");
+  const share = async () => {
+    const url = `${location.origin}/item/${item.id}`;
+    try {
+      if (navigator.share) return await navigator.share({ title: item.title, text: `${item.title}, ${priceLabel(item.price)} on ${SITE.name}`, url });
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch (e) {
+      // Closing the share sheet isn't a failure. Otherwise show the link to copy by hand.
+      if (!(e instanceof DOMException && e.name === "AbortError")) setLink(url);
+    }
+  };
+  if (link) return <input readOnly aria-label="Link to this item" value={link} onFocus={(e) => e.target.select()} className="field" />;
+  return (
+    <button className={`btn ${primary ? "btn-primary" : "btn-plain"}`} onClick={() => void share()}>
+      {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />} <span aria-live="polite">{copied ? "Link copied" : "Share"}</span>
+    </button>
+  );
+}
+
+function MoreLikeThis({ item }: { item: Listing }) {
+  const [items, setItems] = useState<Listing[]>([]);
+  useEffect(() => {
+    // Extra content: if it fails to load, the page is still complete.
+    backend.listListings({ category: item.category }, 0).then((r) => setItems(r.items.filter((i) => i.id !== item.id).slice(0, 4)), () => undefined);
+  }, [item.id, item.category]);
+  if (!items.length) return null;
+  return (
+    <section className="mt-14">
+      <h2 className="text-xl">More in {CATEGORIES[item.category].toLowerCase()}</h2>
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">{items.map((i) => <ListingCard key={i.id} item={i} />)}</div>
+    </section>
   );
 }
 

@@ -37,8 +37,8 @@ export function Photo({ path, alt, category, className = "", eager = false }: { 
   const Icon = CATEGORY_ICONS[category] ?? Package;
   if (!path || failed)
     return (
-      <div className={`flex items-center justify-center bg-sunken ${className}`} role="img" aria-label={`${alt} (no photo)`}>
-        <Icon className="h-1/3 max-h-28 w-1/3 max-w-28 text-link opacity-60" strokeWidth={1.25} />
+      <div className={`flex items-center justify-center tint tint-${category} ${className}`} role="img" aria-label={`${alt} (no photo)`}>
+        <Icon className="h-1/3 max-h-28 w-1/3 max-w-28" strokeWidth={1.25} />
       </div>
     );
   // eslint-disable-next-line @next/next/no-img-element

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ShoppingBag, Tag } from "lucide-react";
+import { Eye, EyeOff, ShoppingBag, Tag } from "lucide-react";
 import { errorText, safeNext, useAuth } from "@/lib/auth";
 import { backend } from "@/lib/backend";
 import { SAMPLE_PASSWORD } from "@/lib/backend/samples";
@@ -15,6 +15,18 @@ import { ErrorNote, Note, Spinner } from "./ui";
 const Shell = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <div className="mx-auto max-w-lg px-4 py-10"><h1 className="mb-6 text-3xl">{title}</h1>{children}</div>
 );
+
+function PasswordInput({ value, onChange, ...rest }: { value: string; onChange: (v: string) => void; autoComplete: string; minLength?: number }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <span className="relative block">
+      <input {...rest} className="field !pr-12" type={shown ? "text" : "password"} required value={value} onChange={(e) => onChange(e.target.value)} />
+      <button type="button" aria-label={shown ? "Hide password" : "Show password"} onClick={() => setShown(!shown)} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted hover:text-ink">
+        {shown ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+      </button>
+    </span>
+  );
+}
 
 /** Runs a form action with a busy state and a readable error. */
 export function useAction() {
@@ -71,7 +83,7 @@ export function LoginForm() {
         </label>
         {!forgot && (
           <label className="block"><span className="label">Password</span>
-            <input className="field" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+            <PasswordInput autoComplete="current-password" value={password} onChange={setPassword} />
           </label>
         )}
         <ErrorNote>{error}</ErrorNote>
@@ -108,7 +120,7 @@ export function SignUpForm() {
   const [role, setRole] = useState<Role>(next.startsWith("/sell") || params.get("as") === "seller" ? "seller" : "buyer");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [university, setUniversity] = useState("");
+  const [university, setUniversity] = useState(UNIVERSITIES[0]);
   const [password, setPassword] = useState("");
   const [contact, setContact] = useState(emptyContact);
   const [domains, setDomains] = useState<string[]>([]);
@@ -163,7 +175,6 @@ export function SignUpForm() {
         </label>
         <label className="block"><span className="label">University</span>
           <select className="field" required value={university} onChange={(e) => setUniversity(e.target.value)}>
-            <option value="" disabled>Choose your university</option>
             {UNIVERSITIES.map((u) => <option key={u}>{u}</option>)}
           </select>
         </label>
@@ -173,7 +184,7 @@ export function SignUpForm() {
           <span className="hint block">{domains.length ? `Must end in ${domains.join(" or ")}. ` : ""}Never shown to other members.</span>
         </label>
         <label className="block"><span className="label">Password</span>
-          <input className="field" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput autoComplete="new-password" minLength={8} value={password} onChange={setPassword} />
           <span className="hint block">At least 8 characters.</span>
         </label>
         <ErrorNote>{error}</ErrorNote>
@@ -200,7 +211,7 @@ export function ResetForm() {
       ) : (
         <form className="card space-y-4 p-6" onSubmit={(e) => { e.preventDefault(); void run(async () => { await backend.updatePassword(password); setDone(true); }); }}>
           <label className="block"><span className="label">New password</span>
-            <input className="field" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+            <PasswordInput autoComplete="new-password" minLength={8} value={password} onChange={setPassword} />
             <span className="hint block">At least 8 characters.</span>
           </label>
           <ErrorNote>{error}</ErrorNote>

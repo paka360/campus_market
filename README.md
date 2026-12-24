@@ -13,23 +13,21 @@ npm run dev     # http://localhost:3000
 
 Without Supabase it runs in **preview mode**: accounts and items stay in your own browser, and the sign-in page has sample seller, buyer and admin accounts.
 
-## Put it online
+## Connect the backend
 
-Use a **new** Supabase project and a **new** Vercel project. Don't reuse the Rami's ones.
+The full walkthrough, with the reason for each step, is in the "Campus Market backend setup guide" doc. In short:
 
-1. **Database.** In Supabase, open SQL Editor, paste all of `supabase/schema.sql` and choose Run.
-2. **Keys.** On Vercel, add these two environment variables from Supabase's Project Settings. No secret key is needed.
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-3. **Site address.** In Supabase, Authentication → URL Configuration: set Site URL to your site's address, and add `https://YOUR-SITE/**` under Redirect URLs.
-4. **Email.** Supabase's built-in email sender only delivers to your own team, so students won't get their confirmation emails. Do one of these:
-   - Best: Authentication → Emails → SMTP Settings, and connect an email service.
-   - For a quick test: Authentication → Sign In / Providers → Email, and turn off "Confirm email". Anyone can then sign up with an address that isn't theirs, and password reset emails still won't arrive.
-5. **Make yourself admin.** Sign up on the site, then run this in SQL Editor with your email:
+1. Create a **new** Supabase project (not the Rami's one).
+2. SQL Editor: paste all of `supabase/schema.sql` and choose Run.
+3. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key.
+4. For testing only, turn off "Confirm email" under Authentication. Supabase's built-in email only reaches your own team.
+5. Sign up on the site, then make yourself admin in SQL Editor:
    ```sql
    insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';
    ```
-   Sign in and open `/admin` to see reported items, remove items and block sellers.
+6. Push to a new GitHub repository, import it in Vercel and add the same two variables there.
+7. In Supabase, set the Site URL and Redirect URLs to your live address.
+8. Before launch, connect an email service and turn "Confirm email" back on.
 
 ## Common changes
 
@@ -42,7 +40,7 @@ Use a **new** Supabase project and a **new** Vercel project. Don't reuse the Ram
 | Only allow university emails | run the SQL below, and keep "Confirm email" on |
 
 ```sql
-update public.app_settings set allowed_email_domains = array['uds.edu.gh'];  -- subdomains count too
+update public.app_settings set allowed_email_domains = array['knust.edu.gh'];  -- subdomains count too
 ```
 
 ## How it fits together
