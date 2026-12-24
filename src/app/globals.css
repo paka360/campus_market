@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+/* dark: utilities follow the "dark" class on <html> (set by the theme toggle). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* One set of named colours; dark mode swaps the values, so every page follows. */
+:root {
+  --page: #f4f6fb;
+  --surface: #ffffff;
+  --sunken: #eaeef8;
+  --line: #d5dbea;
+  --ink: #141a2e;
+  --muted: #59617a;
+  --brand: #2546d2;
+  --brand-strong: #1b35a6;
+  --link: #2546d2;
+  --band: #2546d2;
+  --mark: #ffd83d;
+  --danger: #c2281d;
+  --good: #11754a;
+}
+html.dark {
+  color-scheme: dark;
+  --page: #0f1322;
+  --surface: #191f33;
+  --sunken: #242b43;
+  --line: #333c59;
+  --ink: #eef1fb;
+  --muted: #a5aec9;
+  --brand: #4a68ec;
+  --brand-strong: #5f7bf5;
+  --link: #9db1ff;
+  --band: #1a2b7c;
+  --mark: #ffd83d;
+  --danger: #ff8a7d;
+  --good: #5fd3a0;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-link: var(--link);
+  --color-band: var(--band);
+  --color-mark: var(--mark);
+  --color-danger: var(--danger);
+  --color-good: var(--good);
+}
+
+body { @apply bg-page text-ink antialiased font-sans; }
+h1, h2, h3 { @apply font-bold tracking-tight; text-wrap: balance; }
+button, [role="button"], summary, select { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+
+@layer components {
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors disabled:opacity-55; }
+  .btn-primary { @apply bg-brand text-white hover:bg-brand-strong; }
+  .btn-mark { @apply bg-mark text-[#141a2e] hover:brightness-95; }
+  .btn-plain { @apply border border-line bg-surface text-ink hover:bg-sunken; }
+  .btn-danger { @apply border border-line bg-surface text-danger hover:bg-sunken; }
+  .field { @apply min-h-11 w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-muted focus:border-brand; }
+  .label { @apply mb-1.5 block text-sm font-semibold; }
+  .hint { @apply mt-1.5 text-sm text-muted; }
+  .card { @apply rounded-xl border border-line bg-surface; }
+  .link { @apply font-semibold text-link underline-offset-2 hover:underline; }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
